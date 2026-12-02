@@ -145,6 +145,7 @@ class DefaultSettings {
     ContentType.performingArtists: ContentViewType.list,
     ContentType.playlists: ContentViewType.list,
     ContentType.genres: ContentViewType.list,
+    ContentType.tracks: ContentViewType.list,
   };
   static const playbackSpeedVisibility = PlaybackSpeedVisibility.automatic;
   static const showTextOnGridView = true;

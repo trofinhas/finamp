@@ -323,6 +323,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
                         contentType: contentTabType,
                         controller: sortAndFilterControllerMap[contentTabType]!,
                         allowFilters: widget.allowFilters,
+                        showViewToggle: contentTabType != ContentType.home,
                       ),
                     ArtistTypeSelectionRow(
                       tabType: tabType,

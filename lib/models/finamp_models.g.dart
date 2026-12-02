@@ -464,6 +464,7 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
                 ContentType.performingArtists: ContentViewType.list,
                 ContentType.playlists: ContentViewType.list,
                 ContentType.genres: ContentViewType.list,
+                ContentType.tracks: ContentViewType.list,
               }
             : (fields[160] as Map).cast<ContentType, ContentViewType>(),
         closeToTray: fields[161] == null ? false : fields[161] as bool,

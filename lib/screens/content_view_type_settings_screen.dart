@@ -73,7 +73,8 @@ class ContentViewTypeListTile extends ConsumerWidget {
                       ),
                     )
                     .toList(),
-                selectedValue: ref.watch(finampSettingsProvider.perTabContentViewType(contentType)),
+                selectedValue:
+                    ref.watch(finampSettingsProvider.perTabContentViewType(contentType)) ?? ContentViewType.list,
                 onSelected: (value) {
                   switch (value) {
                     case null:
@@ -178,14 +179,14 @@ enum DropdownContentViewType {
   };
 }
 
-Iterable<ContentType> get customContentViewTypes =>
-    ContentType.values.where((x) => x.isTab && x != ContentType.home && x != ContentType.tracks);
+Iterable<ContentType> get customContentViewTypes => ContentType.values.where((x) => x.isTab && x != ContentType.home);
 
 DropdownContentViewType watchDropdownContentViewType(WidgetRef ref) {
   ContentViewType? prev;
   ContentViewType? albums;
   for (var type in customContentViewTypes) {
-    final view = ref.watch(finampSettingsProvider.perTabContentViewType(type));
+    // Settings saved before a tab gained grid support have no entry for it, which means list
+    final view = ref.watch(finampSettingsProvider.perTabContentViewType(type)) ?? ContentViewType.list;
     if (type == ContentType.albums) {
       albums = view;
     } else {

@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:finamp/components/AddToPlaylistScreen/add_to_playlist_button.dart';
+import 'package:finamp/components/MusicScreen/item_card.dart';
+import 'package:finamp/components/MusicScreen/item_wrapper.dart';
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/extensions/string.dart';
 import 'package:finamp/l10n/app_localizations.dart';
@@ -85,7 +87,12 @@ class TrackListTile extends ConsumerWidget {
     this.highlightCurrentTrack = true,
     this.genreFilter,
     this.playbackProgress,
+    this.asCard = false,
   });
+
+  /// Show the track as a cover card (for the grid layout of the tracks tab)
+  /// instead of a list row. Tapping still starts playback like the list row.
+  final bool asCard;
 
   final BaseItemDto item;
   final FinampPlayable parentPlayable;
@@ -253,6 +260,14 @@ class TrackListTile extends ConsumerWidget {
           }),
         );
       }
+    }
+
+    if (asCard) {
+      return GestureDetector(
+        onLongPressStart: (_) => openItemMenu(context: context, item: item),
+        onSecondaryTapDown: (_) => openItemMenu(context: context, item: item),
+        child: ItemCard(item: item, onTap: () => trackListTileOnTap(playable)),
+      );
     }
 
     return TrackListItem(

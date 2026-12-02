@@ -218,6 +218,9 @@ class SortAndFilterRow extends ConsumerWidget {
   final bool hideLeadingIcon;
   final bool Function(ItemFilter)? allowFilters;
 
+  /// Show a button which switches this tab between list and grid view
+  final bool showViewToggle;
+
   static double get height => (Platform.isIOS || Platform.isAndroid) ? 30 : 26;
 
   const SortAndFilterRow({
@@ -226,6 +229,7 @@ class SortAndFilterRow extends ConsumerWidget {
     required this.controller,
     this.hideLeadingIcon = false,
     this.allowFilters,
+    this.showViewToggle = false,
   }) : removeOnly = false;
 
   const SortAndFilterRow.removeOnly({
@@ -234,6 +238,7 @@ class SortAndFilterRow extends ConsumerWidget {
     this.hideLeadingIcon = false,
     this.allowFilters,
   }) : contentType = ContentType.tracks,
+       showViewToggle = false,
        removeOnly = true;
 
   @override
@@ -317,6 +322,7 @@ class SortAndFilterRow extends ConsumerWidget {
                   },
                 ),
               ),
+              if (showViewToggle) _ViewTypeToggle(contentType: contentType),
               if (!removeOnly)
                 SimpleButton(
                   icon: currentConfig.sortOrder.getIcon(),
@@ -334,6 +340,24 @@ class SortAndFilterRow extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ViewTypeToggle extends ConsumerWidget {
+  const _ViewTypeToggle({required this.contentType});
+
+  final ContentType contentType;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isGrid = ref.watch(finampSettingsProvider.perTabContentViewType(contentType)) == ContentViewType.grid;
+    final target = isGrid ? ContentViewType.list : ContentViewType.grid;
+    return SimpleButton(
+      icon: isGrid ? TablerIcons.layout_list : TablerIcons.layout_grid,
+      text: target.toLocalisedString(context.l10n),
+      showText: false,
+      onPressed: () => FinampSetters.setPerTabContentViewType(contentType, target),
     );
   }
 }

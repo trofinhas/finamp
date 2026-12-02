@@ -289,7 +289,7 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
       );
     }
     final itemPadding = calculateItemCollectionCardWidth(ref).$2;
-    final useListMode = widget.contentType == null || widget.contentType == ContentType.tracks
+    final useListMode = widget.contentType == null
         ? true
         : ref.watch(finampSettingsProvider.perTabContentViewType(widget.contentType!)) != ContentViewType.grid;
     var tabContent = useListMode
@@ -397,7 +397,43 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
             physics: _DeferredLoadingAlwaysScrollableScrollPhysics(tabState: this),
             builderDelegate: PagedChildBuilderDelegate<FinampDisplayableOrPlayable>(
               itemBuilder: (context, item, index) {
-                // We only allow grid mode for FinampDisplayable<FinampPlayableItem>
+                // Grid mode shows either FinampPlayableDto items or, on the tracks tab, Track cards
+                if (item is Track) {
+                  return CachedBuilder(
+                    key: ValueKey(item.item.id),
+                    cacheKey: (item.item.id, index),
+                    builder: (context) {
+                      return AutoScrollTag(
+                        key: ValueKey(index),
+                        controller: controller,
+                        index: index,
+                        child: TrackListTile(
+                          key: ValueKey(item.item.id),
+                          item: item.item,
+                          index: index,
+                          asCard: true,
+                          allowDismiss: false,
+                          parentItem: switch (true) {
+                            _ when widget.sortConfig.genreFilter != null =>
+                              ref.watch(itemByIdProvider(widget.sortConfig.genreFilter!.id)).value,
+                            _ when widget.sortConfig.artistFilter != null =>
+                              ref.watch(itemByIdProvider(widget.sortConfig.artistFilter!.id)).value,
+                            _ => null,
+                          },
+                          forceAlbumArtists: (widget.sortConfig.sortBy == SortBy.albumArtist),
+                          adaptiveAdditionalInfoSortBy: widget.sortConfig.sortBy,
+                          parentPlayable:
+                              ref.watch(finampSettingsProvider.startInstantMixForIndividualTracks) &&
+                                  !ref.watch(finampSettingsProvider.isOffline)
+                              ? InstantMix(item.item)
+                              : widget.displayable is FinampPlayable
+                              ? (widget.displayable as FinampPlayable)
+                              : item,
+                        ),
+                      );
+                    },
+                  );
+                }
                 final baseItem = (item as FinampPlayableDto).item;
                 return CachedBuilder(
                   key: ValueKey(baseItem.id),
